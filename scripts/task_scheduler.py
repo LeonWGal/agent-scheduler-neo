@@ -109,6 +109,13 @@ task_history_retenion_map = {
     "Keep forever": 0,
 }
 
+def lobe_queue_active():
+    from modules import extensions
+    return any(ext.canonical_name == "lobe-theme-neo" for ext in extensions.active()) and any(
+        ext.canonical_name == "agent-scheduler-neo" and not ext.enabled for ext in extensions.extensions
+    )
+
+
 init_db()
 
 
@@ -126,7 +133,7 @@ class Script(scripts.Script):
         return "Agent Scheduler"
 
     def show(self, is_img2img):
-        return scripts.AlwaysVisible
+        return False if lobe_queue_active() else scripts.AlwaysVisible
 
     def on_checkpoint_changed(self, checkpoint):
         self.checkpoint_override = checkpoint
@@ -511,6 +518,8 @@ def remove_old_tasks():
 
 
 def on_ui_tab(**_kwargs):
+    if lobe_queue_active():
+        return []
     grid_page_size = getattr(shared.opts, "queue_grid_page_size", 0)
 
     with gr.Blocks(analytics_enabled=False) as scheduler_tab:
@@ -895,6 +904,8 @@ def on_ui_settings():
 
 
 def on_app_started(block: gr.Blocks, app):
+    if lobe_queue_active():
+        return
     global task_runner
     # Re-apply after full backend init (idempotent).
     apply_neveroom_compat()

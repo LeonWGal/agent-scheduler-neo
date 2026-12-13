@@ -108,7 +108,8 @@ declare global {
     progressContainer: HTMLElement,
     imagesContainer: HTMLElement,
     onDone?: () => void,
-    onProgress?: (res: ProgressResponse) => void
+    onProgress?: (res: ProgressResponse) => void,
+    inactivityTimeout?: number
   ): void;
   function onUiLoaded(callback: () => void): void;
   function notify(response: ResponseStatus): void;
@@ -1391,7 +1392,7 @@ let agentSchedulerInitialized = false;
  *  and claims __agentSchedulerEnqueueBridge so the stale rewrite bridge is skipped).
  */
 function installEnqueueBridge() {
-  const w = window as Window & {
+  const w = window as Window & typeof globalThis & {
     __agentSchedulerEnqueueBridge?: boolean;
     __agentSchedulerEnqueueActive?: boolean;
     __agentSchedulerSubmitPatched?: boolean;
